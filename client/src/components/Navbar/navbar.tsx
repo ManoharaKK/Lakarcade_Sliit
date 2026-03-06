@@ -89,12 +89,12 @@ function navbar() {
                 Product NFTs
               </a>
               
-              <a
+              {/* <a
                 href="/Artisans"
                 className={`transition-all duration-200 hover:underline underline-offset-4 cursor-pointer ${pathname === '/Artisans' ? 'underline font-semibold' : ''}`}
               >
                 Artisans
-              </a>
+              </a> */}
               <a
                 href="/Virtual Museum"
                 className={`transition-all duration-200 hover:underline underline-offset-4 cursor-pointer ${pathname === '/Virtual Museum' ? 'underline font-semibold' : ''}`}
@@ -184,13 +184,13 @@ function navbar() {
               >
                 NFT Market
               </a>
-              <a
+              {/* <a
                 href="/Artisans"
                 className={`transition-all duration-200 hover:underline underline-offset-4 cursor-pointer ${pathname === '/Artisans' ? 'underline font-semibold' : ''}`}
                 onClick={() => setMobileMenuOpen(false)}
               >
                 Artisans
-              </a>
+              </a> */}
               <a
                 href="/Virtual Museum"
                 className={`transition-all duration-200 hover:underline underline-offset-4 cursor-pointer ${pathname === '/Virtual Museum' ? 'underline font-semibold' : ''}`}

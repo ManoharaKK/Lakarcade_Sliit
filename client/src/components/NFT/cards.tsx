@@ -31,10 +31,10 @@ function Cards({
   }
 
   return (
-    <div className="flex flex-col overflow-hidden bg-white shadow-lg border border-[#F6E7CA]">
+    <div className="flex flex-col h-full overflow-hidden bg-white shadow-lg border border-[#F6E7CA]">
       <div className="flex-shrink-0">
         <img
-          className="h-full w-full object-cover"
+          className="w-full h-48 object-cover"
           src={image}
           alt={name}
         />

@@ -34,16 +34,16 @@ export const COMMUNITY_PERKS_OPTIONS = [
 
 /** Product NFT only – branch/category dropdown */
 export const BRANCHES_OPTIONS = [
-  "Woodwork",
-  "Textile",
-  "Pottery",
-  "Metalwork",
-  "Jewelry",
-  "Sculpture",
-  "Painting",
-  "Leather",
-  "Basketry",
-  "Other",
+  "Kandy Handicrafts",
+  "Galle Traditional Crafts",
+  "Jaffna Palmyrah & Weaving",
+  "Batticaloa Lace & Embroidery",
+  "Matale Wood Carving",
+  "Kurunegala Brass & Metalwork",
+  "Hambantota Clay & Pottery",
+  "Anuradhapura Heritage Crafts",
+  "Colombo Contemporary Design",
+  "Other Sri Lankan Branch",
 ] as const;
 
 export type NftMeta = {
