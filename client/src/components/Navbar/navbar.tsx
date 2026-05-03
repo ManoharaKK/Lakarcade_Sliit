@@ -1,21 +1,28 @@
 'use client'
 import React, { useState, useEffect } from 'react'
 import Image from 'next/image'
-import Link from 'next/link'
 import { IoCartOutline } from "react-icons/io5"
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { useWeb3 } from '../providers/web3'
 import { useAccount, useNetwork } from '../hooks/web3'
 import Walletbar from './Walletbar'
+import { useAdminSession } from '../hooks/useAdminSession'
+import { useUserSession } from '../hooks/useUserSession'
+import UserAuthModal from './UserAuthModal'
 
 
 function navbar() {
   const pathname = usePathname()
+  const router = useRouter()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
+  const [userAuthOpen, setUserAuthOpen] = useState(false)
+  const [userAuthMode, setUserAuthMode] = useState<'login' | 'signup'>('login')
 
   const { account } = useAccount();
   const { network } = useNetwork();
+  const { setAdminSession, clearAdminSession, isAdmin, mounted: adminMounted } = useAdminSession();
+  const { user, mounted: userMounted, isLoggedIn, setSession, clearSession } = useUserSession();
 
   // Prevent hydration mismatch by only showing dynamic content after mount
   useEffect(() => {
@@ -23,9 +30,27 @@ function navbar() {
   }, [])
 
 
+  const displayName =
+    user?.firstName?.trim() ||
+    user?.username?.trim() ||
+    user?.email?.split('@')[0] ||
+    'Account'
+
   return (
     <div>
-      
+      <UserAuthModal
+        open={userAuthOpen}
+        onClose={() => setUserAuthOpen(false)}
+        initialMode={userAuthMode}
+        onLoggedIn={(token, u) => {
+          clearAdminSession()
+          setSession(token, u)
+        }}
+        onAdminLoggedIn={(token, admin) => {
+          setAdminSession(token, admin)
+          router.push('/dashboard')
+        }}
+      />
     <div className='fixed top-0 left-0 right-0 z-50'>
       <div className='bg-blackbrown p-2'>
         <div className='containerpadding container mx-auto'>
@@ -71,40 +96,35 @@ function navbar() {
                 Market
               </a>
               <a
-                href="/Marketplace"
-                className={`transition-all duration-200 hover:underline underline-offset-4 cursor-pointer ${pathname === '/Marketplace' ? 'underline font-semibold' : ''}`}
-              >
-                Marketplace
-              </a>
-              <a
-                href="/NftHandycraft"
-                className={`transition-all duration-200 hover:underline underline-offset-4 cursor-pointer ${pathname === '/NftHandycraft' ? 'underline font-semibold' : ''}`}
-              >
-                NFT Handycraft
-              </a>
-              <a
                 href="/NFTMarket"
                 className={`transition-all duration-200 hover:underline underline-offset-4 cursor-pointer ${pathname === '/NFTMarket' ? 'underline font-semibold' : ''}`}
               >
                 NFT Market
               </a>
               <a
+                href="/NftHandycraft"
+                className={`transition-all duration-200 hover:underline underline-offset-4 cursor-pointer ${pathname === '/NftHandycraft' ? 'underline font-semibold' : ''}`}
+              >
+                Legacy NFTs
+              </a>
+              <a
+                href="/ProductNfts"
+                className={`transition-all duration-200 hover:underline underline-offset-4 cursor-pointer ${pathname === '/ProductNfts' ? 'underline font-semibold' : ''}`}
+              >
+                Product NFTs
+              </a>
+              
+              {/* <a
                 href="/Artisans"
                 className={`transition-all duration-200 hover:underline underline-offset-4 cursor-pointer ${pathname === '/Artisans' ? 'underline font-semibold' : ''}`}
               >
                 Artisans
-              </a>
+              </a> */}
               <a
                 href="/Virtual Museum"
                 className={`transition-all duration-200 hover:underline underline-offset-4 cursor-pointer ${pathname === '/Virtual Museum' ? 'underline font-semibold' : ''}`}
               >
                 Virtual Museum
-              </a>
-              <a
-                href="/Admin"
-                className={`transition-all duration-200 hover:underline underline-offset-4 cursor-pointer ${pathname === '/Admin' ? 'underline font-semibold' : ''}`}
-              >
-                Admin
               </a>
            
             </div>
@@ -163,18 +183,18 @@ function navbar() {
                 Market
               </a>
               <a
-                href="/Marketplace"
-                className={`transition-all duration-200 hover:underline underline-offset-4 cursor-pointer ${pathname === '/Marketplace' ? 'underline font-semibold' : ''}`}
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Marketplace
-              </a>
-              <a
                 href="/NftHandycraft"
                 className={`transition-all duration-200 hover:underline underline-offset-4 cursor-pointer ${pathname === '/NftHandycraft' ? 'underline font-semibold' : ''}`}
                 onClick={() => setMobileMenuOpen(false)}
               >
                 NFT Handycraft
+              </a>
+              <a
+                href="/ProductNfts"
+                className={`transition-all duration-200 hover:underline underline-offset-4 cursor-pointer ${pathname === '/ProductNfts' ? 'underline font-semibold' : ''}`}
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Product NFTs
               </a>
               <a
                 href="/NFTMarket"
@@ -183,13 +203,13 @@ function navbar() {
               >
                 NFT Market
               </a>
-              <a
+              {/* <a
                 href="/Artisans"
                 className={`transition-all duration-200 hover:underline underline-offset-4 cursor-pointer ${pathname === '/Artisans' ? 'underline font-semibold' : ''}`}
                 onClick={() => setMobileMenuOpen(false)}
               >
                 Artisans
-              </a>
+              </a> */}
               <a
                 href="/Virtual Museum"
                 className={`transition-all duration-200 hover:underline underline-offset-4 cursor-pointer ${pathname === '/Virtual Museum' ? 'underline font-semibold' : ''}`}
@@ -197,6 +217,65 @@ function navbar() {
               >
                 Virtual Museum
               </a>
+              {(adminMounted && isAdmin) || userMounted ? (
+                <>
+                  {adminMounted && isAdmin ? (
+                    <div className="flex flex-col gap-2 pt-1 border-t border-[#693422]/20">
+                      <span className="text-xs text-[#290E0A]/80">Hi, Admin</span>
+                      <button
+                        type="button"
+                        className="text-left text-sm font-medium text-[#693422] underline underline-offset-2"
+                        onClick={() => {
+                          clearAdminSession()
+                          router.push('/')
+                          setMobileMenuOpen(false)
+                        }}
+                      >
+                        Sign out
+                      </button>
+                    </div>
+                  ) : userMounted && isLoggedIn ? (
+                    <div className="flex flex-col gap-2 pt-1 border-t border-[#693422]/20">
+                      <span className="text-xs text-[#290E0A]/80">Signed in as {displayName}</span>
+                      <button
+                        type="button"
+                        className="text-left text-sm font-medium text-[#693422] underline underline-offset-2"
+                        onClick={() => {
+                          clearSession()
+                          setMobileMenuOpen(false)
+                        }}
+                      >
+                        Sign out
+                      </button>
+                    </div>
+                  ) : userMounted ? (
+                    <div className="flex flex-col gap-2 pt-1 border-t border-[#693422]/20">
+                      <button
+                        type="button"
+                        className="text-left text-sm font-medium text-[#693422] underline underline-offset-2"
+                        onClick={() => {
+                          setUserAuthMode('login')
+                          setUserAuthOpen(true)
+                          setMobileMenuOpen(false)
+                        }}
+                      >
+                        Sign in
+                      </button>
+                      <button
+                        type="button"
+                        className="text-left text-sm font-medium text-[#290E0A]/90"
+                        onClick={() => {
+                          setUserAuthMode('signup')
+                          setUserAuthOpen(true)
+                          setMobileMenuOpen(false)
+                        }}
+                      >
+                        Create account
+                      </button>
+                    </div>
+                  ) : null}
+                </>
+              ) : null}
              
             </div>
           )}
@@ -242,17 +321,52 @@ function navbar() {
                 </div>
               </form>
             </div>
-            <div className='flex items-center gap-2'>
-              <div>
-                <Link href="/signup" className='text-white hover:text-[#F6E7CA] text-sm transition-colors cursor-pointer'>Sign up</Link>
-              </div>
-              <div className='bg-[#F6E7CA] h-[20px] w-[1px]'></div>
-              <div>
-                <Link href="/signin" className='text-white hover:text-[#F6E7CA] text-sm transition-colors cursor-pointer'>Sign in</Link>
-              </div>
-            </div>
-            <div>
-              <IoCartOutline className='text-white text-2xl ml-4 mr-4 cursor-pointer hover:text-[#F6E7CA] transition-colors' />
+            <div className="flex items-center gap-3 shrink-0">
+              {adminMounted && isAdmin ? (
+                <>
+                  <span className="text-white text-xs max-w-[120px] truncate hidden xl:inline" title="Admin">
+                    Hi, Admin
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      clearAdminSession()
+                      router.push('/')
+                    }}
+                    className="text-white text-xs hover:text-[#F6E7CA] underline underline-offset-2"
+                  >
+                    Sign out
+                  </button>
+                </>
+              ) : (
+                userMounted &&
+                (isLoggedIn ? (
+                  <>
+                    <span className="text-white text-xs max-w-[120px] truncate hidden xl:inline" title={displayName}>
+                      Hi, {displayName}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => clearSession()}
+                      className="text-white text-xs hover:text-[#F6E7CA] underline underline-offset-2"
+                    >
+                      Sign out
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUserAuthMode('login')
+                      setUserAuthOpen(true)
+                    }}
+                    className="text-white text-sm hover:text-[#F6E7CA] underline underline-offset-2"
+                  >
+                    Account
+                  </button>
+                ))
+              )}
+              <IoCartOutline className='text-white text-2xl ml-1 mr-2 cursor-pointer hover:text-[#F6E7CA] transition-colors' />
             </div>
           </div>
 
@@ -276,7 +390,43 @@ function navbar() {
                 </div>
               </div>
               <div className='flex items-center gap-2'>
-                <Link href="/signin" className='text-white hover:text-[#F6E7CA] text-xs transition-colors cursor-pointer'>Sign in</Link>
+                {adminMounted && isAdmin ? (
+                  <>
+                    <span className="text-white text-[10px] sm:text-xs whitespace-nowrap">Hi, Admin</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        clearAdminSession()
+                        router.push('/')
+                      }}
+                      className="text-white text-[10px] hover:text-[#F6E7CA] underline underline-offset-2 whitespace-nowrap"
+                    >
+                      Sign out
+                    </button>
+                  </>
+                ) : (
+                  userMounted &&
+                  (isLoggedIn ? (
+                    <button
+                      type="button"
+                      onClick={() => clearSession()}
+                      className="text-white text-[10px] hover:text-[#F6E7CA] underline underline-offset-2 whitespace-nowrap"
+                    >
+                      Sign out
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setUserAuthMode('login')
+                        setUserAuthOpen(true)
+                      }}
+                      className="text-white text-xs hover:text-[#F6E7CA] underline underline-offset-2"
+                    >
+                      Account
+                    </button>
+                  ))
+                )}
                 <IoCartOutline className='text-white text-xl cursor-pointer hover:text-[#F6E7CA] transition-colors' />
               </div>
             </div>

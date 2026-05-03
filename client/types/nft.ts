@@ -19,7 +19,7 @@ export const RESOURCE_UNLOCK_SCORE_OPTIONS = [
 
 export const ARTIFACT_TYPE_OPTIONS = [
   "Sculpture", "Painting", "Textile", "Pottery", "Metalwork",
-  "Manuscript", "Jewelry", "Woodwork", "Other",
+  "Manuscript", "Ancient Fresco Mural", "Jewelry", "Woodwork", "Other",
 ] as const;
 
 export const COMMUNITY_PERKS_OPTIONS = [
@@ -30,6 +30,20 @@ export const COMMUNITY_PERKS_OPTIONS = [
   "Heritage site visits",
   "Exclusive content",
   "Member discount",
+] as const;
+
+/** Product NFT only – branch/category dropdown */
+export const BRANCHES_OPTIONS = [
+  "Kandy Handicrafts",
+  "Galle Traditional Crafts",
+  "Jaffna Palmyrah & Weaving",
+  "Batticaloa Lace & Embroidery",
+  "Matale Wood Carving",
+  "Kurunegala Brass & Metalwork",
+  "Hambantota Clay & Pottery",
+  "Anuradhapura Heritage Crafts",
+  "Colombo Contemporary Design",
+  "Other Sri Lankan Branch",
 ] as const;
 
 export type NftMeta = {
@@ -44,11 +58,22 @@ export type NftMeta = {
   originLocation?: string;
   historicalPeriod?: string;
   artifactType?: string;
+  /** 'heritage' | 'product' - heritage shows on main gallery, product on Product NFTs page */
+  nftType?: 'heritage' | 'product';
   mintPriceEth?: string;
   usdEquivalent?: string;
   communityPerks?: string[];
   sourceReference?: string;
   disclaimer?: string;
+  /** Product NFT only */
+  branches?: string;
+  material?: string;
+  color?: string;
+  craftTechnique?: string;
+  careInstructions?: string;
+  shippingInformation?: string;
+  returnsDescription?: string;
+  artisanStory?: string;
 };
 
 export type NftCore = {

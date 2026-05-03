@@ -3,6 +3,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const userRoutes = require('./routes/userRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 const nftProductRoutes = require('./routes/nftProductRoutes');
 const productRoutes = require('./routes/productRoutes');
 const villageRoutes = require('./routes/villageRoutes');
@@ -18,6 +19,7 @@ app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 
 // Routes
 app.use('/api/users', userRoutes);
+app.use('/api/admin', adminRoutes);
 app.use('/api/nft-products', nftProductRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/villages', villageRoutes);

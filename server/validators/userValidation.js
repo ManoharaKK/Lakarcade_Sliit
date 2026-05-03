@@ -64,20 +64,26 @@ const registerValidation = [
     })
 ];
 
-// Validation rules for user login
+// Validation rules for user login (identifier in `login` and/or `email`)
 const loginValidation = [
-  body('email')
-    .trim()
-    .notEmpty()
-    .withMessage('Email is required')
-    .isEmail()
-    .withMessage('Please enter a valid email address')
-    .normalizeEmail()
-    .toLowerCase(),
-
   body('password')
     .notEmpty()
-    .withMessage('Password is required')
+    .withMessage('Password is required'),
+
+  body().custom((value, { req }) => {
+    const id = String(req.body.login ?? req.body.email ?? '').trim();
+    if (!id) {
+      throw new Error('Email or username is required');
+    }
+    if (id.includes('@')) {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(id)) {
+        throw new Error('Please enter a valid email address');
+      }
+    } else if (id.length < 2) {
+      throw new Error('Username must be at least 2 characters');
+    }
+    return true;
+  }),
 ];
 
 // Validation rules for updating user profile

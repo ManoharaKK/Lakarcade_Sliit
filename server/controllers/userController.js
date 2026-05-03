@@ -179,47 +179,49 @@ exports.deleteUser = async (req, res) => {
   }
 };
 
-// Login user
+// Login user (accept email or username via `login` or legacy `email`)
 exports.loginUser = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const rawLogin = (req.body.login ?? req.body.email ?? "").trim();
+    const { password } = req.body;
 
-    // Check if email and password are provided
-    if (!email || !password) {
+    if (!rawLogin || !password) {
       return res.status(400).json({
         success: false,
-        message: "Please provide email and password",
+        message: "Please provide email or username and password",
         errors: [{
-          field: !email ? 'email' : 'password',
-          message: !email ? 'Email is required' : 'Password is required'
+          field: !rawLogin ? 'login' : 'password',
+          message: !rawLogin ? 'Email or username is required' : 'Password is required'
         }]
       });
     }
 
-    // Find user by email and include password field
-    const user = await User.findOne({ email }).select('+password');
+    const normalized = rawLogin.toLowerCase();
+
+    const user = await User.findOne({
+      $or: [{ email: normalized }, { username: normalized }]
+    }).select('+password');
     
     if (!user) {
       return res.status(401).json({
         success: false,
-        message: "Invalid email or password",
+        message: "Invalid email, username, or password",
         errors: [{
-          field: 'email',
-          message: 'Invalid email or password'
+          field: 'login',
+          message: 'Invalid email, username, or password'
         }]
       });
     }
 
-    // Check if password matches
     const isPasswordValid = await user.comparePassword(password);
     
     if (!isPasswordValid) {
       return res.status(401).json({
         success: false,
-        message: "Invalid email or password",
+        message: "Invalid email, username, or password",
         errors: [{
           field: 'password',
-          message: 'Invalid email or password'
+          message: 'Invalid email, username, or password'
         }]
       });
     }

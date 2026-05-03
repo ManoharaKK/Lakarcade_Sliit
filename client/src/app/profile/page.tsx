@@ -1,9 +1,10 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import Navbar from '@/components/Navbar/navbar'
 import { useAccount, useOwnedNfts } from '@/components/hooks/web3'
 import { Web3Provider } from '@/components/providers'
+import { formatUsdFromEth, useEthUsdRate } from '@/components/hooks/useEthUsdRate'
 
 function classNames(...classes: (string | boolean | undefined)[]) {
   return classes.filter(Boolean).join(' ')
@@ -13,12 +14,23 @@ function ProfileContent() {
   const { account } = useAccount()
   const { nfts } = useOwnedNfts()
   const listNft = nfts.listNft
+  const updateNftPrice = nfts.updateNftPrice
   const [selectedIndex, setSelectedIndex] = useState(0)
+  const [listingPrice, setListingPrice] = useState('')
+  const ethUsdRate = useEthUsdRate()
 
   const ownedNfts = nfts.data ?? []
   const loading = nfts.isLoading
   const tabs = [{ name: 'All', href: '#', current: true }]
   const selectedNft = ownedNfts.length > 0 && selectedIndex >= 0 && selectedIndex < ownedNfts.length ? ownedNfts[selectedIndex] : null
+
+  useEffect(() => {
+    if (selectedNft?.price != null) {
+      setListingPrice(String(selectedNft.price))
+    } else {
+      setListingPrice('')
+    }
+  }, [selectedNft?.tokenId, selectedNft?.price])
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100/80">
@@ -112,7 +124,7 @@ function ProfileContent() {
                           {item.meta.name}
                         </p>
                         {item.isListed && (
-                          <p className="text-xs font-medium text-indigo-600 mt-0.5">Listed · {item.price} ETH</p>
+                          <p className="text-xs font-medium text-indigo-600 mt-0.5">Listed · {formatUsdFromEth(item.price, ethUsdRate)}</p>
                         )}
                       </div>
                     </li>
@@ -136,7 +148,7 @@ function ProfileContent() {
                   </h2>
                   <p className="text-sm text-gray-500 mt-1 leading-relaxed">{selectedNft.meta.description}</p>
                   {selectedNft.isListed && (
-                    <p className="text-sm font-semibold text-indigo-600 mt-2">Listed for sale · {selectedNft.price} ETH</p>
+                    <p className="text-sm font-semibold text-indigo-600 mt-2">Listed for sale · {formatUsdFromEth(selectedNft.price, ethUsdRate)}</p>
                   )}
                 </div>
                 <div className="rounded-xl border border-gray-200/80 bg-gray-50/50 p-4">
@@ -150,6 +162,20 @@ function ProfileContent() {
                     ))}
                   </dl>
                 </div>
+                <div className="rounded-xl border border-gray-200/80 bg-gray-50/50 p-4 space-y-3">
+                  <label className="block text-sm font-semibold text-gray-700 uppercase tracking-wider">
+                    Listing Price (ETH)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.0001"
+                    value={listingPrice}
+                    onChange={(e) => setListingPrice(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                    placeholder="Set listing price in ETH"
+                  />
+                </div>
                 <div className="flex gap-3">
                   <a
                     href={selectedNft.meta.image}
@@ -161,13 +187,22 @@ function ProfileContent() {
                     Download
                   </a>
                   <button
-                    disabled={selectedNft.isListed}
-                    onClick={() => listNft(selectedNft.tokenId, selectedNft.price)}
+                    disabled={selectedNft.isListed || !listingPrice || Number(listingPrice) <= 0}
+                    onClick={() => listNft(selectedNft.tokenId, Number(listingPrice))}
                     type="button"
                     className="disabled:bg-slate-50 disabled:text-slate-500 disabled:border-slate-200 disabled:shadow-none disabled:cursor-not-allowed flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl border-2 border-indigo-500 text-indigo-600 text-sm font-semibold hover:bg-indigo-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" /></svg>
                     List Nft
+                  </button>
+                  <button
+                    disabled={!selectedNft.isListed || !listingPrice || Number(listingPrice) <= 0}
+                    onClick={() => updateNftPrice(selectedNft.tokenId, Number(listingPrice))}
+                    type="button"
+                    className="disabled:bg-slate-50 disabled:text-slate-500 disabled:border-slate-200 disabled:shadow-none disabled:cursor-not-allowed flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl border-2 border-amber-500 text-amber-600 text-sm font-semibold hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500 transition-colors"
+                  >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v8m-4-4h8" /></svg>
+                    Update Price
                   </button>
                 </div>
               </div>

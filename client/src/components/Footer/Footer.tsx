@@ -58,9 +58,9 @@ function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href='/Artisans' className='text-primary hover:text-lightbrown transition-colors text-sm sm:text-base'>
+                {/* <Link href='/Artisans' className='text-primary hover:text-lightbrown transition-colors text-sm sm:text-base'>
                   Artisans
-                </Link>
+                </Link> */}
               </li>
               <li>
                 <Link href='/NftHandycraft' className='text-primary hover:text-lightbrown transition-colors text-sm sm:text-base'>
