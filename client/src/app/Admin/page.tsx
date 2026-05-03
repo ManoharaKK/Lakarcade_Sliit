@@ -1,12 +1,37 @@
 'use client'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import NFTProduct from './components/NFTProduct'
 import NormalProduct from './components/NormalProduct'
 import VillageData from './components/VillageData'
 import ArtisansData from './components/ArtisansData'
+import { API_BASE_URL } from '@/lib/apiBase'
+import { ADMIN_TOKEN_KEY, useAdminSession } from '@/components/hooks/useAdminSession'
 
 function AdminDashboard() {
+  const router = useRouter()
+  const { clearAdminSession } = useAdminSession()
+  const [authReady, setAuthReady] = useState(false)
   const [activeSection, setActiveSection] = useState('nft-product')
+
+  useEffect(() => {
+    const token = typeof window !== 'undefined' ? localStorage.getItem(ADMIN_TOKEN_KEY) : null
+    if (!token) {
+      router.replace('/dashboard/login')
+      return
+    }
+    fetch(`${API_BASE_URL}/api/admin/me`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error('unauthorized')
+        setAuthReady(true)
+      })
+      .catch(() => {
+        clearAdminSession()
+        router.replace('/dashboard/login')
+      })
+  }, [router, clearAdminSession])
 
   const menuItems = [
     { id: 'nft-product', label: 'NFT Product' },
@@ -28,6 +53,14 @@ function AdminDashboard() {
       default:
         return <NFTProduct />
     }
+  }
+
+  if (!authReady) {
+    return (
+      <div className="min-h-screen bg-primary flex items-center justify-center text-blackbrown">
+        <p className="text-sm font-medium">Verifying admin sign-in…</p>
+      </div>
+    )
   }
 
   return (
@@ -52,6 +85,16 @@ function AdminDashboard() {
                 </button>
               ))}
             </nav>
+            <button
+              type="button"
+              onClick={() => {
+                clearAdminSession()
+                router.push('/')
+              }}
+              className="mt-6 w-full text-left px-4 py-3 rounded border border-primary/40 text-primary text-sm font-medium hover:bg-lightbrown/20 transition-colors"
+            >
+              Log out
+            </button>
           </div>
         </div>
 

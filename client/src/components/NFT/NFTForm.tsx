@@ -489,9 +489,16 @@ function NFTForm({ onSubmit }: NFTFormProps) {
         isLoading: true,
       });
 
-      const tx = await contract.mintToken(
+      // Contract expects: mintToken(tokenURI, price, royaltyBps, porBps)
+      // Default rates: 5% royalty to creator, 2% POR pool
+      const royaltyBps = 500;
+      const porBps = 200;
+
+      const tx = await (contract as any).mintToken(
         nftURI,
         priceInWei.toString(),
+        royaltyBps,
+        porBps,
         { value: listingPriceWei }
       );
 

@@ -1986,12 +1986,12 @@
     "5777": {
       "events": {},
       "links": {},
-      "address": "0x682d18Bd701A70A8b144942784EB711e90Bb9f64",
-      "transactionHash": "0x16f99934d7769ffffd892392c3d124741fc134d3e2116c1315b2d0c7ae19d53e"
+      "address": "0x52Ea6E70326cFccB72aeDf39e11B7511fB923c7C",
+      "transactionHash": "0x3c84fbf822a64c7be87278e703d1db715ba90c2f17314e2f0c5e0a2e035439bf"
     }
   },
   "schemaVersion": "3.4.16",
-  "updatedAt": "2026-01-27T17:33:03.273Z",
+  "updatedAt": "2026-04-22T08:02:05.414Z",
   "networkType": "ethereum",
   "devdoc": {
     "kind": "dev",

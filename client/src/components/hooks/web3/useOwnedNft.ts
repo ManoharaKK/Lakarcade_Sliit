@@ -7,6 +7,7 @@ import { formatEther, parseEther } from "ethers";
 
 type UseOwnedNftsResponse = {
   listNft: (tokenId: number, price: number) => Promise<void>;
+  updateNftPrice: (tokenId: number, price: number) => Promise<void>;
 }
 type OwnedNftsHookFactory = CryptoHookFactory<Nft[], UseOwnedNftsResponse>
 export type UseOwnedNftsHook = ReturnType<OwnedNftsHookFactory>
@@ -93,9 +94,24 @@ export const hookFactory: OwnedNftsHookFactory = ({contract}) => () => {
     }
   }, [_contract])
 
+  const updateNftPrice = useCallback(async (tokenId: number, price: number) => {
+    try {
+      const result = await _contract!.updateNftPrice(
+        tokenId,
+        parseEther(price.toString())
+      );
+
+      await result.wait();
+      alert("NFT listing price updated.");
+    } catch (e: any) {
+      console.error("Error updating NFT price:", e);
+    }
+  }, [_contract])
+
   return {
     ...swr,
     listNft,
+    updateNftPrice,
     data: data || [],
   };
 }

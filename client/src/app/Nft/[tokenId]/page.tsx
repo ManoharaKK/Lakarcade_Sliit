@@ -7,6 +7,7 @@ import { useListedNfts } from '@/components/hooks/web3'
 import { Nft } from '@_types/nft'
 import Section9 from '@/components/Home/Section9'
 import Footer from '@/components/Footer/Footer'
+import { formatUsdFromEth, useEthUsdRate } from '@/components/hooks/useEthUsdRate'
 
 function NftDetailPageContent() {
   const params = useParams()
@@ -17,6 +18,7 @@ function NftDetailPageContent() {
   const { nfts } = useListedNfts()
   const buyNft = nfts.buyNft
   const [isImageOpen, setIsImageOpen] = useState(false)
+  const ethUsdRate = useEthUsdRate()
 
   const nft: Nft | undefined =
     nfts.data?.find((item: Nft) => item.tokenId === tokenId)
@@ -181,9 +183,9 @@ function NftDetailPageContent() {
               )}
 
               <div className="space-y-3 pt-4">
-                <h2 className="text-lg font-semibold text-[#290E0A]">Price</h2>
+                <h2 className="text-lg font-semibold text-[#290E0A]">Price (USD)</h2>
                 <p className="text-2xl font-bold text-[#693422]">
-                  {nft.price} ETH
+                  {formatUsdFromEth(nft.price, ethUsdRate)}
                 </p>
                 {buyNft && (
                   <button
@@ -334,9 +336,9 @@ function NftDetailPageContent() {
             ) : null}
 
             <div className="space-y-3 pb-4 border-b border-[#693422]/25">
-              <h2 className="text-lg font-semibold text-[#290E0A]">Price</h2>
+              <h2 className="text-lg font-semibold text-[#290E0A]">Price (USD)</h2>
               <p className="text-2xl font-bold text-[#693422]">
-                {nft.price} ETH
+                {formatUsdFromEth(nft.price, ethUsdRate)}
               </p>
               {buyNft && (
                 <button

@@ -17,6 +17,7 @@ import {
 } from '@_types/nft'
 import Footer from '@/components/Footer/Footer'
 import Section9 from '@/components/Home/Section9'
+import { formatUsdFromEth, useEthUsdRate } from '@/components/hooks/useEthUsdRate'
 
 function getAttr(nft: Nft, traitType: Trait): string | undefined {
   const attr = nft.meta?.attributes?.find((a: NftAttribute) => a.trait_type === traitType)
@@ -33,6 +34,7 @@ function PageContent() {
 
   const { nfts } = useListedNfts();
   const buyNft = nfts.buyNft;
+  const ethUsdRate = useEthUsdRate()
 
   const baseNfts = nfts.data
     ? nfts.data
@@ -151,7 +153,7 @@ function PageContent() {
                             {item.meta?.name || `NFT #${item.tokenId}`}
                           </p>
                           <p className="text-[#F6E7CA] text-[9px] sm:text-[10px] font-medium">
-                            {item.price != null ? `${Number(item.price).toFixed(4)} ETH` : '—'}
+                            {formatUsdFromEth(item.price, ethUsdRate)}
                           </p>
                         </div>
                       </Link>
@@ -266,7 +268,7 @@ function PageContent() {
                           description={item.meta?.description || `A unique creature NFT`}
                           image={item.meta?.image || '/images/placeholder.png'}
                           attributes={item.meta?.attributes || []}
-                          price={item.price?.toFixed(4)}
+                          priceUsd={formatUsdFromEth(item.price, ethUsdRate)}
                           tokenId={item.tokenId}
                           priceNum={item.price}
                           buyNft={buyNft}

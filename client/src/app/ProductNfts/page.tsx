@@ -7,11 +7,13 @@ import Footer from '@/components/Footer/Footer'
 import { useListedNfts } from '@/components/hooks/web3'
 import { Nft } from '@_types/nft'
 import Section9 from '@/components/Home/Section9'
+import { formatUsdFromEth, useEthUsdRate } from '@/components/hooks/useEthUsdRate'
 
 
 function PageContent() {
   const { nfts } = useListedNfts()
   const buyNft = nfts.buyNft
+  const ethUsdRate = useEthUsdRate()
   const productNfts = nfts.data ? nfts.data.filter((item: Nft) => item.meta?.nftType === 'product') : []
 
   const [page, setPage] = useState(1)
@@ -304,7 +306,7 @@ function PageContent() {
                         description={item.meta?.description || `Product NFT`}
                         image={item.meta?.image || '/images/placeholder.png'}
                         attributes={item.meta?.attributes || []}
-                        price={item.price?.toFixed(4)}
+                        priceUsd={formatUsdFromEth(item.price, ethUsdRate)}
                         tokenId={item.tokenId}
                         priceNum={item.price}
                         buyNft={buyNft}

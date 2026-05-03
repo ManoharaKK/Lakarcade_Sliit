@@ -3,6 +3,8 @@ import React, { useState } from 'react'
 import Navbar from '../Navbar/navbar'
 import axios from 'axios'
 import { useRouter } from 'next/navigation'
+import { ADMIN_TOKEN_KEY, ADMIN_USER_KEY } from '@/components/hooks/useAdminSession'
+import { clearAdminGateCookie } from '@/lib/adminGate'
 
 function signin() {
   const router = useRouter()
@@ -39,7 +41,11 @@ function signin() {
       // Store user data in localStorage
       localStorage.setItem('token', response.data.data.token)
       localStorage.setItem('user', JSON.stringify(response.data.data.user))
-      
+      localStorage.removeItem(ADMIN_TOKEN_KEY)
+      localStorage.removeItem(ADMIN_USER_KEY)
+      clearAdminGateCookie()
+      window.dispatchEvent(new Event('admin-session-change'))
+
       // Redirect to home page
       router.push('/')
     } catch (error: any) {

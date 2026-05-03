@@ -6,7 +6,7 @@ interface CardProps {
   description: string
   image: string
   attributes: Array<{ trait_type: string; value: string }>
-  price?: string
+  priceUsd?: string
   tokenId?: number
   priceNum?: number
   buyNft?: (tokenId: number, value: number) => Promise<void>
@@ -17,7 +17,7 @@ function Cards({
   description,
   image,
   attributes,
-  price,
+  priceUsd,
   tokenId,
   priceNum,
   buyNft,
@@ -49,10 +49,9 @@ function Cards({
         </div>
         <div className="mb-4">
           <div className="flex flex-col px-4 pt-4">
-            <span className="text-xs font-medium text-[#8C5A3B]">Price</span>
+            <span className="text-xs font-medium text-[#8C5A3B]">Price (USD)</span>
             <span className="text-xl font-extrabold text-[#290E0A]">
-              {price ?? 'N/A'}
-              {price && ' ETH'}
+              {priceUsd ?? 'N/A'}
             </span>
           </div>
         </div>

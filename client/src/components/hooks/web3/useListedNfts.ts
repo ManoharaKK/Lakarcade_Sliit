@@ -78,16 +78,76 @@ export const hookFactory: ListedNftsHookFactory = ({contract}) => () => {
 
   const buyNft = useCallback (async (tokenId: number, value: number) => {
     try{
-      const result = await (contract as any)?.buyNft(
+      const c = contract as any;
+      if (!c) {
+        alert("Wallet/contract not connected.");
+        return;
+      }
+
+      // Pre-checks to avoid opaque estimateGas errors and show user-friendly popups
+      const [item, owner, signer] = await Promise.all([
+        c.getNftItem(tokenId),
+        c.ownerOf(tokenId),
+        c.runner?.getAddress ? c.runner.getAddress() : Promise.resolve(undefined),
+      ]);
+
+      const buyer = signer ? String(signer).toLowerCase() : "";
+      const seller = String(owner).toLowerCase();
+
+      if (!item?.isListed) {
+        alert("This NFT is not listed for sale anymore.");
+        return;
+      }
+
+      if (buyer && buyer === seller) {
+        alert("You already own this NFT. Listing owner cannot buy the same NFT.");
+        return;
+      }
+
+      // Always use exact on-chain wei price to avoid precision mismatch
+      const exactWei = item?.price;
+      if (exactWei == null) {
+        alert("Unable to read NFT price from contract.");
+        return;
+      }
+
+      const result = await c.buyNft(
         tokenId,
-        { value: parseEther(value.toString()) }
+        { value: exactWei }
       );
       await result.wait();
 
       alert("You have bought the NFT.see profile page");
 
     }catch(e: any){
-      console.error("Error buying NFT:", e);
+      const isUserRejected =
+        e?.code === 4001 ||
+        e?.code === "ACTION_REJECTED" ||
+        /user denied|user rejected|rejected/i.test(String(e?.reason || e?.shortMessage || e?.message || ""));
+
+      // Do not spam stack traces when user intentionally rejects the wallet prompt
+      if (!isUserRejected) {
+        console.error("Error buying NFT:", e);
+      }
+
+      if (isUserRejected) {
+        alert("Transaction canceled. You rejected the wallet confirmation.");
+        return;
+      }
+
+      const raw = e?.reason || e?.shortMessage || e?.message || "";
+      const msg = String(raw);
+      if (/already own this nft|already own/i.test(msg)) {
+        alert("You already own this NFT. The listing owner cannot buy the same NFT again.");
+      } else if (/not listed for sale|not listed/i.test(msg)) {
+        alert("This NFT is not listed for sale.");
+      } else if (/asking price|submit the asking price|insufficient funds/i.test(msg)) {
+        alert("Price mismatch or insufficient balance. Please check your wallet balance and try again.");
+      } else if (/missing revert data|estimateGas|call exception/i.test(msg)) {
+        alert("Transaction failed before sending. This usually means the NFT is already sold, unlisted, or you are the owner.");
+      } else {
+        alert(`NFT purchase failed: ${msg || "Unknown error"}`);
+      }
     }
   }, [contract])
   return {
